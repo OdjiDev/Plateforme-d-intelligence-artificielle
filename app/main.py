@@ -8,13 +8,22 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
+from app.core.database import create_engine_and_session_factory, init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     settings.ensure_directories()
+
+    engine, session_factory = create_engine_and_session_factory(settings.database_url)
+    app.state.engine = engine
+    app.state.session_factory = session_factory
+    init_db(engine)
+
     yield
+
+    engine.dispose()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

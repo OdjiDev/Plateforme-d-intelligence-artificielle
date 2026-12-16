@@ -20,6 +20,12 @@ def test_health_endpoint(client: TestClient):
     }
 
 
+def test_readiness_checks_database(client: TestClient):
+    response = client.get("/api/v1/health/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "ok"}
+
+
 def test_openapi_schema_is_available(client: TestClient):
     response = client.get("/openapi.json")
     assert response.status_code == 200
