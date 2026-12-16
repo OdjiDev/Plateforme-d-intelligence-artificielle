@@ -36,7 +36,7 @@ L'idée directrice : **livrer à chaque étape quelque chose qui fonctionne et q
 
 ## 0. Prérequis et méthode
 
-- Python 3.11+ (3.12 recommandé)
+- Python 3.12+ (scikit-learn 1.10 exige Python 3.12)
 - Git
 - Docker (facultatif, pour l'étape 18)
 
@@ -589,7 +589,7 @@ Fichier : `.github/workflows/ci.yml`
 
 Deux jobs :
 
-1. **qualité** : matrice Python 3.11 et 3.12, installation des dépendances, `ruff check`, `ruff format --check`, `pytest --cov`.
+1. **qualité** : Python 3.12, installation des dépendances, `ruff check`, `ruff format --check`, `pytest --cov`.
 2. **docker** : construction de l'image sans publication, avec cache Buildx.
 
 Déclencheurs : chaque `push` sur `main` et chaque pull request. Une concurrence annule les exécutions obsolètes.

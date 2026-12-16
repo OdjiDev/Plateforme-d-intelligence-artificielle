@@ -80,7 +80,7 @@ Points clés :
 
 ## Démarrage rapide
 
-Prérequis : Python 3.11 ou 3.12.
+Prérequis : Python 3.12 (scikit-learn 1.10 exige Python 3.12 ou supérieur).
 
 ```bash
 git clone https://github.com/OdjiDev/Plateforme-d-intelligence-artificielle.git
@@ -280,7 +280,7 @@ make lint
 make format
 ```
 
-La CI GitHub Actions exécute le lint, la vérification de format et les tests sur Python 3.11 et 3.12, puis construit l'image Docker sans la publier.
+La CI GitHub Actions exécute le lint, la vérification de format et les tests sur Python 3.12, puis construit l'image Docker sans la publier.
 
 ## Structure du projet
 
