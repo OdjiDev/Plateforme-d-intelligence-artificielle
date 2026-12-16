@@ -1,0 +1,41 @@
+text,label
+"Le service est excellent et le personnel est sympathique.",positive
+"Je suis ravi de ce produit, il est fiable et efficace.",positive
+"Un séjour merveilleux et reposant, je recommande.",positive
+"La formation est claire et motivante.",positive
+"Le repas est délicieux et l'accueil chaleureux.",positive
+"Cette application est fluide, intuitive et agréable.",positive
+"Le support est réactif et efficace, problème résolu.",positive
+"Le colis est arrivé rapidement et en parfait état.",positive
+"Je recommande ce film, il est captivant et magnifique.",positive
+"Une expérience formidable, je suis conquis.",positive
+"Le logiciel est robuste, rapide et intuitif.",positive
+"Le personnel est professionnel et convivial.",positive
+"Je suis content de mon achat, le produit est superbe.",positive
+"Le cours est utile et bien structuré.",positive
+"Ce magasin est agréable et abordable.",positive
+"L'hôtel était parfait et le séjour mémorable.",positive
+"La livraison est rapide et le colis est impeccable.",positive
+"Ce concert était génial, un moment mémorable.",positive
+"Le projet est satisfaisant et le résultat excellent.",positive
+"Je suis heureux de ce service, tout est parfait.",positive
+"Le service est déplorable et le personnel est désagréable.",negative
+"Je suis déçu de ce produit, il est fragile et inefficace.",negative
+"Un séjour horrible et stressant, je déconseille.",negative
+"La formation est confuse et démotivante.",negative
+"Le repas est immangeable et l'accueil glacial.",negative
+"Cette application est lente, compliquée et pénible.",negative
+"Le support est absent et inutile, problème non résolu.",negative
+"Le colis est arrivé en retard et abîmé.",negative
+"Je déconseille ce film, il est ennuyeux et mauvais.",negative
+"Une expérience horrible, je suis furieux.",negative
+"Le logiciel est instable, lent et compliqué.",negative
+"Le personnel est incompétent et désagréable.",negative
+"Je suis mécontent de mon achat, le produit est nul.",negative
+"Le cours est inutile et mal structuré.",negative
+"Ce magasin est sale et trop cher.",negative
+"L'hôtel était décevant et le séjour désolant.",negative
+"La livraison est lente et le colis est abîmé.",negative
+"Ce concert était raté, un moment désolant.",negative
+"Le projet est mauvais et le résultat déplorable.",negative
+"Je suis malheureux de ce service, tout est catastrophique.",negative

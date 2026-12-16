@@ -17,8 +17,8 @@ htmlcov/
 !.env.example
 
 # Runtime data
-data/
-artifacts/
+/data/
+/artifacts/
 *.db
 *.sqlite3
 logs/
