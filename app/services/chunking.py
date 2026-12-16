@@ -44,9 +44,7 @@ def _atomic_units(text: str, chunk_size: int) -> list[str]:
             units.append(paragraph)
             continue
         sentences = [
-            sentence.strip()
-            for sentence in SENTENCE_RE.split(paragraph)
-            if sentence.strip()
+            sentence.strip() for sentence in SENTENCE_RE.split(paragraph) if sentence.strip()
         ]
         for sentence in sentences:
             if len(sentence) <= chunk_size:

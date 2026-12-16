@@ -95,12 +95,7 @@ STOPWORDS = {
 
 
 def _fold(value: str) -> str:
-    return (
-        unicodedata.normalize("NFKD", value)
-        .encode("ascii", "ignore")
-        .decode("ascii")
-        .lower()
-    )
+    return unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii").lower()
 
 
 def _tokens(value: str, *, remove_stopwords: bool = False) -> list[str]:

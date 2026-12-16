@@ -85,9 +85,7 @@ def test_index_is_refreshed_after_document_changes(client: TestClient):
     assert client.delete(f"/api/v1/documents/{new_document['id']}").status_code == 204
     after_delete = client.post("/api/v1/rag/search", json={"query": "gâteau chocolat"})
     assert after_delete.status_code == 200
-    assert all(
-        result["document_title"] != "Cuisine" for result in after_delete.json()["results"]
-    )
+    assert all(result["document_title"] != "Cuisine" for result in after_delete.json()["results"])
 
     stats = client.get("/api/v1/rag/stats").json()
     assert stats["documents_indexed"] == 3
@@ -98,6 +96,5 @@ def test_invalid_search_payload(client: TestClient):
     assert client.post("/api/v1/rag/search", json={"query": "   "}).status_code == 422
     assert client.post("/api/v1/rag/search", json={"query": "RAG", "top_k": 0}).status_code == 422
     assert (
-        client.post("/api/v1/rag/search", json={"query": "RAG", "min_score": 2}).status_code
-        == 422
+        client.post("/api/v1/rag/search", json={"query": "RAG", "min_score": 2}).status_code == 422
     )

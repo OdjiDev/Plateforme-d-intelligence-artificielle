@@ -186,9 +186,7 @@ class ModelService:
 
     def ensure_usable(self, model: AIModel) -> None:
         if model.status == ModelStatus.ARCHIVED.value:
-            raise ConflictError(
-                f"Le modèle '{model.name}' version '{model.version}' est archivé."
-            )
+            raise ConflictError(f"Le modèle '{model.name}' version '{model.version}' est archivé.")
 
     def _archive_previous_versions(self, model: AIModel) -> list[str]:
         previous = self.db.scalars(

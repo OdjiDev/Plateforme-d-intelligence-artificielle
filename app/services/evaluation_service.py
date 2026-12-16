@@ -110,9 +110,7 @@ class EvaluationService:
                 "matrix": matrix.astype(int).tolist(),
             },
             "latency_avg_ms": duration_ms / len(texts),
-            "throughput_per_second": len(texts) / (duration_ms / 1000)
-            if duration_ms > 0
-            else 0.0,
+            "throughput_per_second": len(texts) / (duration_ms / 1000) if duration_ms > 0 else 0.0,
         }
 
         run = EvaluationRun(
@@ -135,9 +133,7 @@ class EvaluationService:
         offset: int = 0,
     ) -> EvaluationListResponse:
         filters = [EvaluationRun.model_id == model_id] if model_id else []
-        total = self.db.scalar(
-            select(func.count()).select_from(EvaluationRun).where(*filters)
-        ) or 0
+        total = self.db.scalar(select(func.count()).select_from(EvaluationRun).where(*filters)) or 0
         runs = self.db.scalars(
             select(EvaluationRun)
             .where(*filters)
