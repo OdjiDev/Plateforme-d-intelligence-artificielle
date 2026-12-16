@@ -1,0 +1,29 @@
+# Git & outils
+.git
+.gitignore
+.github
+.venv
+venv
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# Secrets & données locales
+.env
+.env.*
+data
+artifacts
+*.db
+*.sqlite3
+
+# Documentation & tests (non nécessaires à l'image)
+docs
+tests
+*.md
+Makefile
+
+# Divers
+__pycache__
+*.py[cod]
+.DS_Store
+Thumbs.db
