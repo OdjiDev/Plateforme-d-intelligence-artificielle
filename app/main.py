@@ -1,0 +1,58 @@
+"""Point d'entrée FastAPI de la plateforme d'intelligence artificielle."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.router import api_router
+from app.core.config import Settings, get_settings
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings: Settings = app.state.settings
+    settings.ensure_directories()
+    yield
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Fabrique l'application, injectable dans les tests."""
+    settings = settings or get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description=(
+            "API de la plateforme : inférence, gestion de modèles, évaluation, "
+            "recherche documentaire RAG et historique de conversations."
+        ),
+        debug=settings.debug,
+        lifespan=lifespan,
+    )
+    app.state.settings = settings
+
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+
+    @app.get("/", tags=["Accueil"], summary="Point d'entrée de la plateforme")
+    def root() -> dict[str, str]:
+        return {
+            "name": settings.app_name,
+            "version": settings.app_version,
+            "docs": "/docs",
+            "health": f"{settings.api_v1_prefix}/health",
+            "api": settings.api_v1_prefix,
+        }
+
+    app.include_router(api_router, prefix=settings.api_v1_prefix)
+    return app
+
+
+app = create_app()
