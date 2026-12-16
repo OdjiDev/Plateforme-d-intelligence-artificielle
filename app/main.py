@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine_and_session_factory, init_db
+from app.core.exceptions import register_exception_handlers
 
 
 @asynccontextmanager
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    register_exception_handlers(app)
 
     if settings.cors_origins:
         app.add_middleware(
