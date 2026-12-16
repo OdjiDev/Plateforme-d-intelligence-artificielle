@@ -135,7 +135,7 @@ curl -X POST http://localhost:8000/api/v1/rag/search \
   -d '{"query": "métriques d évaluation", "top_k": 3}'
 
 # 4. Analyser le sentiment d'un lot de textes
-curl -X POST http://localhost:8000/api/v1/inference \
+curl -X POST http://localhost:8000/api/v1/inference/predict \
   -H "Content-Type: application/json" \
   -d '{"model": "sentiment-fr", "inputs": ["J adore cette plateforme.", "Le service est vraiment décevant."]}'
 
@@ -176,7 +176,7 @@ Toutes les routes sont préfixées par `/api/v1`. Les routes métier exigent l'e
 
 | Méthode | Route | Description |
 |---------|-------|-------------|
-| `POST` | `/inference` | Prédire sur un lot de textes (1 à 256 entrées) |
+| `POST` | `/inference/predict` | Prédire sur un lot de textes (1 à 256 entrées) |
 
 ```json
 {
@@ -204,7 +204,7 @@ Métriques renvoyées : `accuracy`, `precision_macro`, `recall_macro`, `f1_macro
 | Méthode | Route | Description |
 |---------|-------|-------------|
 | `POST` | `/documents/text` | Indexer un document texte (`title`, `content`) |
-| `POST` | `/documents/upload` | Téléverser un fichier TXT, MD ou PDF (`multipart/form-data`) |
+| `POST` | `/documents` | Téléverser un fichier TXT, MD ou PDF (`multipart/form-data`) |
 | `GET` | `/documents` | Lister les documents |
 | `GET` | `/documents/{id}` | Détail du document et de ses chunks |
 | `DELETE` | `/documents/{id}` | Supprimer le document et ses chunks |

@@ -396,7 +396,7 @@ Pourquoi le chevauchement ? Une information coupée en deux chunks reste retrouv
 Endpoints :
 
 - `POST /documents/text` : ingestion directe depuis du texte ;
-- `POST /documents/upload` : fichier TXT/MD/PDF en `multipart/form-data` ;
+- `POST /documents` : fichier TXT/MD/PDF en `multipart/form-data` ;
 - `GET /documents` : liste paginée ;
 - `GET /documents/{id}` : détail avec chunks ordonnés ;
 - `DELETE /documents/{id}` : suppression en cascade.
