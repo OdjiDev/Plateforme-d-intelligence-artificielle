@@ -74,7 +74,10 @@ def extract_document(
     title: str | None = None,
 ) -> ExtractedDocument:
     """Valide, décode et nettoie un document entrant."""
-    safe_name = Path(filename or "document.txt").name
+    # Normalise les deux séparateurs : un nom Windows ne doit pas traverser
+    # les répertoires sur un serveur Linux.
+    raw_name = (filename or "document.txt").replace("\\", "/")
+    safe_name = Path(raw_name).name or "document.txt"
     extension = Path(safe_name).suffix.lower()
     if extension not in SUPPORTED_EXTENSIONS:
         raise UnprocessableEntityError(
