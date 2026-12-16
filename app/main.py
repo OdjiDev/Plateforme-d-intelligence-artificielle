@@ -2,9 +2,11 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
@@ -13,6 +15,8 @@ from app.core.exceptions import register_exception_handlers
 from app.ml.registry import ModelRuntime
 from app.services.bootstrap import ensure_builtin_models
 from app.services.retrieval import RagIndex
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 @asynccontextmanager
@@ -68,11 +72,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "name": settings.app_name,
             "version": settings.app_version,
             "docs": "/docs",
+            "ui": "/ui/",
             "health": f"{settings.api_v1_prefix}/health",
             "api": settings.api_v1_prefix,
         }
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+    app.mount("/ui", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
     return app
 
 

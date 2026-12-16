@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Console web de la plateforme d'intelligence artificielle : chat RAG, documents, modèles, inférence et évaluations." />
+    <title>Plateforme IA — Console</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">IA</span>
+        <div class="brand__text">
+          <strong>Plateforme d'Intelligence Artificielle</strong>
+          <span>Console de démonstration</span>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <span id="health-pill" class="pill pill--muted">Connexion…</span>
+        <label class="key-field">
+          <span>Clé API</span>
+          <input
+            id="api-key"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="optionnelle"
+            aria-label="Clé API optionnelle"
+          />
+        </label>
+        <a class="btn btn--ghost btn--small" href="/docs" target="_blank" rel="noreferrer">Swagger</a>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Sections de la console">
+      <button class="tab is-active" data-view="chat" type="button">Chat RAG</button>
+      <button class="tab" data-view="search" type="button">Recherche</button>
+      <button class="tab" data-view="documents" type="button">Documents</button>
+      <button class="tab" data-view="models" type="button">Modèles</button>
+      <button class="tab" data-view="inference" type="button">Inférence</button>
+      <button class="tab" data-view="evaluations" type="button">Évaluations</button>
+    </nav>
+
+    <main id="main" class="main">
+      <!-- CHAT -->
+      <section class="view is-active" data-panel="chat" aria-labelledby="chat-heading">
+        <div class="chat-layout">
+          <aside class="card conversations">
+            <div class="card__head">
+              <h2 id="chat-heading">Conversations</h2>
+              <button id="new-conversation" class="btn btn--small" type="button">Nouvelle</button>
+            </div>
+            <ul id="conversation-list" class="conversation-list"></ul>
+            <p id="conversation-empty" class="empty">Aucune conversation pour l'instant.</p>
+          </aside>
+
+          <section class="card chat">
+            <header class="chat__head">
+              <div>
+                <h2 id="chat-title">Nouvelle conversation</h2>
+                <p id="chat-subtitle" class="muted">Posez une question sur les documents indexés.</p>
+              </div>
+              <button id="delete-conversation" class="btn btn--danger btn--small" type="button" hidden>
+                Supprimer
+              </button>
+            </header>
+
+            <div id="messages" class="messages" aria-live="polite">
+              <div class="welcome">
+                <h3>Assistant documentaire</h3>
+                <p>
+                  Les réponses sont construites à partir des passages retrouvés dans votre base
+                  documentaire, avec des citations vérifiables.
+                </p>
+                <div class="suggestions">
+                  <button class="suggestion" type="button" data-question="Quels sont les avantages du RAG ?">
+                    Quels sont les avantages du RAG ?
+                  </button>
+                  <button class="suggestion" type="button" data-question="Comment fonctionne la recherche TF-IDF ?">
+                    Comment fonctionne la recherche TF-IDF ?
+                  </button>
+                  <button class="suggestion" type="button" data-question="Quelles métriques servent à évaluer un modèle ?">
+                    Quelles métriques servent à évaluer un modèle ?
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <form id="chat-form" class="composer">
+              <label class="sr-only" for="chat-input">Votre message</label>
+              <textarea
+                id="chat-input"
+                rows="2"
+                maxlength="4000"
+                placeholder="Ex. : Quels sont les avantages du RAG ?"
+                required
+              ></textarea>
+              <button class="btn" type="submit" id="chat-send">Envoyer</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <!-- SEARCH -->
+      <section class="view" data-panel="search" aria-labelledby="search-heading">
+        <div class="card">
+          <div class="card__head">
+            <h2 id="search-heading">Recherche documentaire</h2>
+            <span class="muted">TF-IDF · similarité cosinus</span>
+          </div>
+          <form id="search-form" class="inline-form">
+            <label class="field field--grow">
+              <span>Requête</span>
+              <input id="search-query" type="search" placeholder="Ex. : indexation des passages" required />
+            </label>
+            <label class="field field--narrow">
+              <span>Résultats</span>
+              <input id="search-top-k" type="number" min="1" max="20" value="5" />
+            </label>
+            <button class="btn" type="submit">Rechercher</button>
+          </form>
+          <div id="search-results" class="results"></div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section class="view" data-panel="documents" aria-labelledby="documents-heading">
+        <div class="card">
+          <div class="card__head">
+            <h2 id="documents-heading">Base documentaire</h2>
+            <div class="row">
+              <span id="document-stats" class="pill pill--muted">—</span>
+              <button id="refresh-documents" class="btn btn--ghost btn--small" type="button">Actualiser</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Titre</th>
+                  <th scope="col">Passages</th>
+                  <th scope="col">Caractères</th>
+                  <th scope="col">Ajouté le</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="document-rows"></tbody>
+            </table>
+          </div>
+          <p id="document-empty" class="empty">Aucun document indexé. Ajoutez un texte ou un fichier ci-dessous.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Ajouter un texte</h3>
+            <form id="document-form" class="stack">
+              <label class="field">
+                <span>Titre</span>
+                <input id="document-title" maxlength="255" placeholder="Guide interne" required />
+              </label>
+              <label class="field">
+                <span>Contenu</span>
+                <textarea id="document-content" rows="6" placeholder="Collez le texte à indexer…" required></textarea>
+              </label>
+              <button class="btn" type="submit">Indexer le texte</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Téléverser un fichier</h3>
+            <form id="upload-form" class="stack">
+              <label class="field">
+                <span>Fichier TXT, MD ou PDF (max 10 Mo)</span>
+                <input id="document-file" type="file" accept=".txt,.md,.markdown,.pdf" required />
+              </label>
+              <label class="field">
+                <span>Titre (optionnel)</span>
+                <input id="document-upload-title" maxlength="255" placeholder="Titre du document" />
+              </label>
+              <button class="btn" type="submit">Téléverser et indexer</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODELS -->
+      <section class="view" data-panel="models" aria-labelledby="models-heading">
+        <div class="card">
+          <div class="card__head">
+            <h2 id="models-heading">Registre de modèles</h2>
+            <button id="refresh-models" class="btn btn--ghost btn--small" type="button">Actualiser</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Modèle</th>
+                  <th scope="col">Version</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col">Tâche</th>
+                  <th scope="col">En mémoire</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="model-rows"></tbody>
+            </table>
+          </div>
+          <p id="model-empty" class="empty">Aucun modèle enregistré.</p>
+        </div>
+      </section>
+
+      <!-- INFERENCE -->
+      <section class="view" data-panel="inference" aria-labelledby="inference-heading">
+        <div class="card">
+          <div class="card__head">
+            <h2 id="inference-heading">Inférence par lot</h2>
+            <span class="muted">Un texte par ligne</span>
+          </div>
+          <form id="inference-form" class="stack">
+            <div class="inline-form">
+              <label class="field field--grow">
+                <span>Modèle</span>
+                <select id="inference-model"></select>
+              </label>
+              <label class="field field--narrow">
+                <span>Version (optionnel)</span>
+                <input id="inference-version" placeholder="1.0.0" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Textes à analyser</span>
+              <textarea
+                id="inference-inputs"
+                rows="5"
+                placeholder="J'adore cette plateforme.&#10;Le service est vraiment décevant."
+                required
+              ></textarea>
+            </label>
+            <button class="btn" type="submit">Lancer l'inférence</button>
+          </form>
+          <div id="inference-result" class="results"></div>
+        </div>
+      </section>
+
+      <!-- EVALUATIONS -->
+      <section class="view" data-panel="evaluations" aria-labelledby="evaluations-heading">
+        <div class="card">
+          <div class="card__head">
+            <h2 id="evaluations-heading">Évaluation des performances</h2>
+            <button id="refresh-evaluations" class="btn btn--ghost btn--small" type="button">Actualiser</button>
+          </div>
+          <form id="evaluation-form" class="inline-form">
+            <label class="field field--grow">
+              <span>Modèle</span>
+              <select id="evaluation-model"></select>
+            </label>
+            <label class="field field--grow">
+              <span>Jeu de données</span>
+              <select id="evaluation-dataset">
+                <option value="sentiment-benchmark">sentiment-benchmark (intégré)</option>
+              </select>
+            </label>
+            <button class="btn" type="submit">Évaluer</button>
+          </form>
+          <div id="evaluation-result" class="results"></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2>Historique</h2>
+            <span class="muted">Comparaison des exécutions</span>
+          </div>
+          <div id="evaluation-history" class="history"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Plateforme IA · FastAPI + scikit-learn + SQLite</span>
+      <a href="/docs" target="_blank" rel="noreferrer">Documentation OpenAPI</a>
+    </footer>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

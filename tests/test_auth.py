@@ -31,6 +31,11 @@ def test_health_and_root_stay_public(secured_client: TestClient):
     assert secured_client.get("/").status_code == 200
 
 
+def test_web_ui_stays_public(secured_client: TestClient):
+    assert secured_client.get("/ui/").status_code == 200
+    assert secured_client.get("/ui/app.js").status_code == 200
+
+
 def test_business_routes_require_api_key(secured_client: TestClient):
     response = secured_client.get("/api/v1/models")
     assert response.status_code == 401
