@@ -30,3 +30,17 @@ def app(settings: Settings) -> FastAPI:
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def bootstrapped_client(tmp_path: Path) -> Iterator[TestClient]:
+    bootstrapped_settings = Settings(
+        _env_file=None,
+        app_env="test",
+        database_url=f"sqlite:///{tmp_path / 'bootstrapped.db'}",
+        artifacts_dir=tmp_path / "bootstrapped-artifacts",
+        upload_dir=tmp_path / "bootstrapped-uploads",
+        auto_bootstrap=True,
+    )
+    with TestClient(create_app(bootstrapped_settings)) as test_client:
+        yield test_client

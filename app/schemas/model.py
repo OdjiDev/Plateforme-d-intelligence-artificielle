@@ -56,7 +56,7 @@ class ModelRead(ORMModel):
     updated_at: datetime
 
 
-class ModelRef(BaseModel):
+class ModelRef(ORMModel):
     id: str
     name: str
     version: str
