@@ -32,6 +32,10 @@ class UnprocessableEntityError(AppError):
     status_code = 422
 
 
+class PayloadTooLargeError(AppError):
+    status_code = 413
+
+
 class UnauthorizedError(AppError):
     status_code = 401
 
