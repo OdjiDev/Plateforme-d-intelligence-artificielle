@@ -596,6 +596,13 @@ Déclencheurs : chaque `push` sur `main` et chaque pull request. Une concurrence
 
 **Leçon** : la CI doit reproduire exactement ce que le développeur exécute localement. Ici, `make lint` et `make test` sont les mêmes commandes que dans le workflow.
 
+Deux régressions réelles ont d'ailleurs été révélées par la CI :
+
+1. **Données d'entraînement absentes du dépôt** : la règle `.gitignore` `data/` ignorait aussi `app/ml/data/`. Les tests passaient en local parce que les CSV existaient sur le disque, mais le dépôt ne les contenait pas. Correction : ancrer la règle sur `/data/` et versionner explicitement les jeux de données.
+2. **Nom de fichier non portable** : `Path("..\secret\notes.txt").name` renvoie le nom complet sous Linux, où l'antislash n'est pas un séparateur. Correction : normaliser `\` en `/` avant d'extraire le nom. Un test couvrait déjà le cas, il ne passait simplement pas sur un autre système.
+
+Sans CI multi-environnement, ces deux défauts seraient restés invisibles jusqu'au premier déploiement.
+
 ---
 
 ## 21. Documentation — commit courant
