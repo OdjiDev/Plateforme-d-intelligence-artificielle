@@ -16,11 +16,22 @@ from app.schemas.model import ModelCreate, ModelListResponse, ModelRead, ModelUp
 class RuntimeView(Protocol):
     def is_loaded(self, model_id: str) -> bool: ...
 
+    def load(self, model: AIModel) -> object: ...
+
+    def unload(self, model_id: str) -> bool: ...
+
 
 class ModelService:
     def __init__(self, db: Session, runtime: RuntimeView | None = None) -> None:
         self.db = db
         self.runtime = runtime
+
+    def _require_runtime(self) -> RuntimeView:
+        if self.runtime is None:
+            from app.core.exceptions import ServiceUnavailableError
+
+            raise ServiceUnavailableError("Le runtime de modèles n'est pas disponible.")
+        return self.runtime
 
     def _to_read(self, model: AIModel) -> ModelRead:
         loaded = self.runtime.is_loaded(model.id) if self.runtime else False
@@ -116,8 +127,31 @@ class ModelService:
             raise ConflictError(
                 "Un modèle actif ne peut pas être supprimé. Activez une autre version au préalable."
             )
+        if self.runtime is not None:
+            self.runtime.unload(model.id)
         self.db.delete(model)
         self.db.commit()
+
+    def activate_model(self, model_id: str) -> ModelRead:
+        """Charge l'artefact, archive les versions concurrentes et promeut le modèle."""
+        model = self.get_model(model_id)
+        runtime = self._require_runtime()
+        runtime.load(model)
+
+        previous_ids = self._archive_previous_versions(model)
+        model.status = ModelStatus.ACTIVE.value
+        self.db.commit()
+        self.db.refresh(model)
+
+        for previous_id in previous_ids:
+            runtime.unload(previous_id)
+        return self._to_read(model)
+
+    def unload_model(self, model_id: str) -> ModelRead:
+        model = self.get_model(model_id)
+        runtime = self._require_runtime()
+        runtime.unload(model.id)
+        return self._to_read(model)
 
     def resolve_model(self, identifier: str, version: str | None = None) -> AIModel:
         """Résout un UUID ou un nom de modèle vers une version exploitable."""

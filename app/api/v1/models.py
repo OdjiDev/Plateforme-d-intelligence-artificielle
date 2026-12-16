@@ -73,3 +73,27 @@ def delete_model(
 ) -> Response:
     service.delete_model(model_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{model_id}/activate",
+    response_model=ModelRead,
+    summary="Activer une version en production",
+)
+def activate_model(
+    model_id: str,
+    service: ModelService = Depends(get_model_service),
+) -> ModelRead:
+    return service.activate_model(model_id)
+
+
+@router.post(
+    "/{model_id}/unload",
+    response_model=ModelRead,
+    summary="Décharger un modèle de la mémoire",
+)
+def unload_model(
+    model_id: str,
+    service: ModelService = Depends(get_model_service),
+) -> ModelRead:
+    return service.unload_model(model_id)

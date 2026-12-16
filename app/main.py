@@ -10,6 +10,8 @@ from app.api.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine_and_session_factory, init_db
 from app.core.exceptions import register_exception_handlers
+from app.ml.registry import ModelRuntime
+from app.services.bootstrap import ensure_builtin_models
 
 
 @asynccontextmanager
@@ -21,6 +23,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = engine
     app.state.session_factory = session_factory
     init_db(engine)
+
+    runtime = ModelRuntime(settings.artifacts_dir)
+    app.state.model_runtime = runtime
+    if settings.auto_bootstrap:
+        with session_factory() as db:
+            ensure_builtin_models(db, runtime)
 
     yield
 
