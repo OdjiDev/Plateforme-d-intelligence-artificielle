@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.models import AIModel, Conversation, Document, DocumentChunk, EvaluationRun, Message
 
 
-def test_tables_are_created(app):
+def test_tables_are_created(client, app):
     inspector = inspect(app.state.engine)
     assert set(inspector.get_table_names()) == {
         "conversations",
