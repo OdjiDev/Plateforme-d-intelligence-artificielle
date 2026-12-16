@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/OdjiDev/Plateforme-d-intelligence-artificielle/actions/workflows/ci.yml/badge.svg)](https://github.com/OdjiDev/Plateforme-d-intelligence-artificielle/actions/workflows/ci.yml)
 
-Plateforme backend de bout en bout pour **intégrer, servir, gérer et évaluer des modèles d'IA**, avec un moteur de **recherche documentaire augmentée (RAG)** et un **historique de conversations**.
+Plateforme de bout en bout pour **intégrer, servir, gérer et évaluer des modèles d'IA**, avec un moteur de **recherche documentaire augmentée (RAG)** et un **historique de conversations**. Elle inclut une **console web** autonome servie directement par FastAPI, en plus de la documentation Swagger.
 
 > Projet construit pas à pas, une fonctionnalité par commit, pour apprendre l'ingénierie IA avec Python, FastAPI, scikit-learn et les bonnes pratiques MLOps. Aucune clé d'API externe n'est nécessaire.
 
@@ -14,6 +14,7 @@ Plateforme backend de bout en bout pour **intégrer, servir, gérer et évaluer 
 - [Architecture](#architecture)
 - [Stack technique](#stack-technique)
 - [Démarrage rapide](#démarrage-rapide)
+- [Interface web](#interface-web)
 - [Démo en cinq minutes](#démo-en-cinq-minutes)
 - [API](#api)
 - [Configuration](#configuration)
@@ -35,7 +36,7 @@ Plateforme backend de bout en bout pour **intégrer, servir, gérer et évaluer 
 | 5 | **Historique de conversations** | Conversations persistées, messages, citations et latences ; endpoint `/chat` qui orchestre recherche + réponse sourcée. |
 | 6 | **Évaluation des performances** | Exactitude, précision/rappel/F1 macro, matrice de confusion, latence moyenne, débit, historique des évaluations. |
 
-Le tout est complété par une **base documentaire de démonstration** (seed CLI), une **authentification optionnelle par clé d'API**, une **image Docker**, un **Makefile** et une **CI GitHub Actions**.
+Le tout est complété par une **console web** (chat RAG, recherche, documents, modèles, inférence, évaluations), une **base documentaire de démonstration** (seed CLI), une **authentification optionnelle par clé d'API**, une **image Docker**, un **Makefile** et une **CI GitHub Actions**.
 
 ## Architecture
 
@@ -75,7 +76,8 @@ Points clés :
 - **ML** : scikit-learn (TF-IDF, régression logistique, validation croisée), joblib
 - **RAG** : extraction PDF/TXT/Markdown (`pypdf`), chunking overlap-aware, retrieval TF-IDF + cosinus, réponses citées
 - **Persistance** : SQLAlchemy 2, SQLite
-- **Qualité** : pytest (116 tests, ~96 % de couverture), ruff, GitHub Actions
+- **Frontend** : HTML, CSS et JavaScript natifs (aucun build Node), servis par FastAPI
+- **Qualité** : pytest (121 tests, ~96 % de couverture), ruff, GitHub Actions
 - **Industrialisation** : Docker, Docker Compose, Makefile
 
 ## Démarrage rapide
@@ -97,6 +99,7 @@ python -m app.cli seed           # base documentaire de démonstration (idempote
 uvicorn app.main:app --reload
 ```
 
+- Console web : <http://localhost:8000/ui/>
 - Documentation interactive Swagger : <http://localhost:8000/docs>
 - Schéma OpenAPI : <http://localhost:8000/openapi.json>
 - Sonde de santé : <http://localhost:8000/api/v1/health>
@@ -117,6 +120,21 @@ Pour arrêter et supprimer les volumes :
 ```bash
 docker compose down -v
 ```
+
+## Interface web
+
+La console est disponible sur <http://localhost:8000/ui/> dès que l'API tourne. C'est une application statique (HTML/CSS/JS, aucun build Node) servie par FastAPI : elle fonctionne donc aussi dans le conteneur Docker.
+
+| Onglet | Ce que vous pouvez faire |
+|--------|--------------------------|
+| **Chat RAG** | Créer, reprendre et supprimer des conversations, poser une question et lire les citations `[n]` avec leur score. |
+| **Recherche** | Interroger l'index TF-IDF et comparer les passages retrouvés. |
+| **Documents** | Lister la base documentaire, ajouter un texte, téléverser un fichier TXT/MD/PDF, supprimer un document. |
+| **Modèles** | Voir le registre, activer une version, décharger un modèle de la mémoire. |
+| **Inférence** | Analyser un lot de textes (un par ligne) avec le modèle choisi. |
+| **Évaluations** | Lancer une évaluation sur le jeu de référence et comparer l'historique. |
+
+Si `API_KEY` est configurée, renseignez la clé dans le champ **Clé API** en haut à droite : elle est mémorisée dans le navigateur (`localStorage`) et envoyée dans l'en-tête `X-API-Key`. La page `/ui/` reste publique, seules les routes métier exigent la clé.
 
 ## Démo en cinq minutes
 
@@ -266,7 +284,7 @@ Toutes les valeurs se définissent par variable d'environnement ou via `.env` (v
 ## Tests et qualité
 
 ```bash
-pytest                                  # 116 tests
+pytest                                  # 121 tests
 pytest --cov=app --cov-report=term     # couverture (≈ 96 %)
 ruff check app tests                    # lint
 ruff format --check app tests          # format
@@ -292,8 +310,9 @@ app/
 ├── models/               # Entités SQLAlchemy
 ├── schemas/              # Contrats Pydantic
 ├── services/             # Logique métier : modèles, inférence, évaluation, documents, RAG, chat
+├── static/               # Console web : index.html, styles.css, app.js
 ├── cli.py                # CLI d'exploitation (seed)
-└── main.py               # Fabrique FastAPI et lifespan
+└── main.py               # Fabrique FastAPI, lifespan et montage de /ui
 tests/                    # Tests API et services
 docs/TUTORIAL.md          # Parcours pédagogique commit par commit
 Dockerfile                # Image de production
@@ -315,7 +334,8 @@ Les grandes étapes :
 6. RAG : index TF-IDF, recherche, réponses citées.
 7. Conversations : historique, chat orchestré.
 8. Industrialisation : seed CLI, authentification, Docker, CI.
-9. Documentation : ce README et le tutoriel.
+9. Interface web : console statique servie par FastAPI.
+10. Documentation : ce README et le tutoriel.
 
 ## Limites et pistes d'évolution
 

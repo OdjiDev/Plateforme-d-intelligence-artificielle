@@ -2,7 +2,7 @@
 
 Ce guide retrace la construction du dépôt. Chaque section correspond à un ou plusieurs commits réels sur `main`, avec l'objectif, les fichiers concernés, les concepts clés et les commandes pour vérifier le résultat.
 
-L'idée directrice : **livrer à chaque étape quelque chose qui fonctionne et qui est testé**. On commence par les fondations, on ajoute le machine learning, puis le RAG, l'historique de conversations, et enfin l'industrialisation.
+L'idée directrice : **livrer à chaque étape quelque chose qui fonctionne et qui est testé**. On commence par les fondations, on ajoute le machine learning, puis le RAG, l'historique de conversations, l'industrialisation et une interface web autonome.
 
 ---
 
@@ -29,8 +29,9 @@ L'idée directrice : **livrer à chaque étape quelque chose qui fonctionne et q
 18. [Docker et Compose](#18-docker-et-compose--da6f55e)
 19. [Makefile](#19-makefile--bb4cf08)
 20. [Intégration continue](#20-intégration-continue--eec215f)
-21. [Documentation](#21-documentation--commit-courant)
-22. [Et après ?](#22-et-après-)
+21. [Interface web](#21-interface-web--d4bb5f8)
+22. [Documentation](#22-documentation--commit-courant)
+23. [Et après ?](#23-et-après-)
 
 ---
 
@@ -605,7 +606,49 @@ Sans CI multi-environnement, ces deux défauts seraient restés invisibles jusqu
 
 ---
 
-## 21. Documentation — commit courant
+## 21. Interface web — `d4bb5f8`
+
+**Objectif** : rendre la plateforme directement utilisable dans un navigateur, sans dépendre de Swagger.
+
+Fichiers : `app/static/index.html`, `app/static/styles.css`, `app/static/app.js`, `app/main.py`, `tests/test_web_ui.py`, `tests/test_auth.py`
+
+Parti pris : **pas de build Node, pas de framework**. Trois fichiers statiques suffisent :
+
+- `index.html` décrit six onglets : Chat RAG, Recherche, Documents, Modèles, Inférence, Évaluations ;
+- `styles.css` fournit un thème sombre responsive (la règle `[hidden] { display: none !important; }` évite que la classe `.btn` n'affiche un bouton pourtant masqué) ;
+- `app.js` est un client `fetch` qui appelle `/api/v1`, stocke la clé API dans `localStorage` et l'envoie dans `X-API-Key`.
+
+FastAPI expose le dossier via `StaticFiles` :
+
+```python
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+app.mount("/ui", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
+```
+
+Pourquoi ce choix :
+
+- **zéro outil supplémentaire** : aucun `npm install`, aucun bundler ; le dossier `app/static/` part dans l'image Docker avec `COPY app ./app` ;
+- **pas de duplication d'API** : l'interface consomme exactement les endpoints publics documentés dans Swagger ;
+- **cohérent avec l'authentification** : `/ui/` est un fichier statique public, seules les routes métier exigent la clé. Si `API_KEY` est définie, l'utilisateur la saisit dans l'en-tête de la console ;
+- **sécurité XSS** : le JS construit le DOM avec `document.createElement` et `textContent`, jamais avec `innerHTML` sur des données serveur.
+
+Vérification :
+
+```bash
+pytest tests/test_web_ui.py tests/test_auth.py -q
+```
+
+Puis ouvrir <http://localhost:8000/ui/>. Les tests couvrent le rendu du HTML, le service du CSS et du JS, la redirection de `/ui` vers `/ui/`, le lien exposé par `/` et le fait que `/ui/` reste public quand une clé API est active.
+
+**Leçon** : une interface n'a pas besoin d'un écosystème JavaScript pour être utile. Servir des fichiers statiques depuis l'API réduit les dépendances, accélère le démarrage et laisse le navigateur faire le rendu — un excellent point de départ avant, éventuellement, un framework si l'application grandit.
+
+---
+
+## 22. Documentation — commit courant
 
 **Objectif** : rendre le projet utilisable et transmissible.
 
@@ -617,7 +660,7 @@ Le README répond à « comment démarrer et utiliser l'API ? ». Ce tutoriel r�
 
 ---
 
-## 22. Et après ?
+## 23. Et après ?
 
 Pistes naturelles, dans l'ordre de valeur :
 
@@ -625,7 +668,7 @@ Pistes naturelles, dans l'ordre de valeur :
 2. **Recherche hybride** : ajouter des embeddings denses et fusionner les scores avec TF-IDF (par exemple BM25 + cosinus).
 3. **PostgreSQL + Alembic** : migrations versionnées et concurrence multi-utilisateurs.
 4. **Observabilité** : exporter latences, taux d'absence de réponse et scores de retrieval vers Prometheus/OpenTelemetry.
-5. **Frontend** : une interface de chat et une console d'administration des modèles.
+5. **Interface enrichie** : édition des titres de conversation, export des réponses, gestion multi-utilisateurs, ou passage progressif à un framework front si l'application grandit.
 6. **Tests de charge** : Locust ou k6 pour valider le débit d'inférence.
 
 Chaque évolution mérite son propre commit conventionnel, ses tests et sa mise à jour de ce tutoriel.
